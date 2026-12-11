@@ -1578,8 +1578,8 @@ async function submitBorrowForm(event) {
         showFeedbackModal({
             title: 'Výpožička potvrdená',
             message: confirmationSent
-                ? `Kniha <strong>${book.nazov}</strong> je vypožičaná. Potvrdenie sme odoslali na ${currentUser.email}.`
-                : `Kniha <strong>${book.nazov}</strong> je vypožičaná, ale potvrdzujúci e-mail sa nepodarilo odoslať.`,
+                ? `Kniha "${book.nazov}" je vypožičaná. Potvrdenie sme odoslali na ${currentUser.email}.`
+                : `Kniha "${book.nazov}" je vypožičaná, ale potvrdzujúci e-mail sa nepodarilo odoslať.`,
             type: confirmationSent ? 'success' : 'warning'
         });
         await loadBooks();
