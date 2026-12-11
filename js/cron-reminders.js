@@ -83,20 +83,20 @@ function buildReminderEmail(loan, isFirstReminder, daysBorrowed) {
             : 'Opakovaná pripomienka k požičanej knihe',
         body_html: `
             <div style="font-family: system-ui, sans-serif, Arial; font-size: 16px; color: #243247; line-height: 1.6;">
-                <h2 style="margin: 0 0 16px; color: #183b35;">Ahoj, ${meno}.</h2>
+                <h2 style="margin: 0 0 16px; color: #243247;">Ahoj, ${meno}.</h2>
 
                 <p style="margin: 0 0 16px;">${intro}</p>
 
                 <div style="background-color: #f5f8f6; border: 1px solid #dce8e1; border-radius: 10px; padding: 18px 20px; margin: 20px 0;">
-                    <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #587267; margin-bottom: 6px;">
+                    <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #243247; margin-bottom: 6px;">
                         Požičaná kniha
                     </div>
-                    <div style="font-size: 21px; line-height: 1.3; font-weight: 700; color: #183b35;">
+                    <div style="font-size: 21px; line-height: 1.3; font-weight: 700; color: #243247;">
                         ${nazovKnihy}
                     </div>
-                    ${autor ? `<div style="margin-top: 4px; color: #52635c;">${autor}</div>` : ''}
+                    ${autor ? `<div style="margin-top: 4px; color: #243247;">${autor}</div>` : ''}
                     <div style="margin-top: 14px;">
-                        <span style="display: inline-block; background-color: #e4efe8; color: #315846; border-radius: 999px; padding: 4px 10px; font-size: 13px; font-weight: 600;">
+                        <span style="display: inline-block; background-color: #e4efe8; color: #243247; border-radius: 999px; padding: 4px 10px; font-size: 13px; font-weight: 600;">
                             ${kategoria}
                         </span>
                     </div>
