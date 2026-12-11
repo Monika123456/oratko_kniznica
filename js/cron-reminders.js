@@ -66,6 +66,7 @@ function buildReminderEmail(loan, isFirstReminder, daysBorrowed) {
     const meno = escapeHtml(loan.meno || 'čitateľ');
     const nazovKnihy = escapeHtml(bookData?.nazov || 'Kniha');
     const autor = escapeHtml(bookData?.autor || '');
+    const kategoria = escapeHtml(bookData?.kategoria || 'Iné');
     const datumVypozicania = escapeHtml(formatEmailDate(loan.datum_vypozicania));
 
     const intro = isFirstReminder
@@ -84,7 +85,7 @@ function buildReminderEmail(loan, isFirstReminder, daysBorrowed) {
                 <h2>Ahoj, ${meno}</h2>
                 <p>${intro}</p>
                 <div style="background-color: #f0f7ff; border: 1px solid #bae0ff; border-left: 4px solid #1890ff; border-radius: 6px; padding: 12px 16px; margin: 15px 0;">
-                    <p style="margin: 0; font-size: 15px; line-height: 1.5;">📖 Knihu máš požičanú od <strong>${datumVypozicania}</strong>, t.j. <strong style="color: #092b00; font-size: 16px;">${daysBorrowed} dní</strong>.</p>
+                    <p style="margin: 0; font-size: 15px; line-height: 1.5;">Kategória: <strong>${kategoria}</strong><br>📖 Knihu máš požičanú od <strong>${datumVypozicania}</strong>, t.j. <strong style="color: #092b00; font-size: 16px;">${daysBorrowed} dní</strong>.</p>
                 </div>
                 <p>${followUp}</p>
                 <p>Želáme Ti krásne a nerušené čítanie!</p>
@@ -122,7 +123,8 @@ async function runAutomaticReminders() {
                 *,
                 knihy (
                     nazov,
-                    autor
+                    autor,
+                    kategoria
                 )
             `)
             .is('datum_vratenia', null);

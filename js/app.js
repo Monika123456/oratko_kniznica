@@ -455,6 +455,7 @@ async function submitBorrowForm(event) {
                 borrowerName,
                 book.nazov,
                 book.autor,
+                book.kategoria || 'Iné',
                 new Date()
             );
         } catch (emailError) {
@@ -634,7 +635,7 @@ async function processBookReturn(borrowId, bookTitle) {
                     meno,
                     email,
                     datum_vratenia,
-                    knihy ( nazov, autor )
+                    knihy ( nazov, autor, kategoria )
                 `)
                 .eq('id', Number.parseInt(borrowId, 10))
                 .maybeSingle();
@@ -648,6 +649,7 @@ async function processBookReturn(borrowId, bookTitle) {
                 meno: loan.meno || currentUser?.user_metadata?.full_name || 'čitateľ',
                 nazovKnihy: bookData?.nazov || 'Kniha',
                 autor: bookData?.autor || '',
+                kategoria: bookData?.kategoria || 'Iné',
                 datumVratena: loan.datum_vratenia
             });
         } catch (emailError) {
@@ -699,27 +701,28 @@ async function sendEmailJsTemplate(templateId, email, subject, bodyHtml) {
     }
 }
 
-function buildBorrowConfirmationHtml(meno, nazovKnihy, autor, datumVypozicania) {
+function buildBorrowConfirmationHtml(meno, nazovKnihy, autor, kategoria, datumVypozicania) {
     return `
         <div style="font-family: system-ui, sans-serif, Arial; font-size: 16px;">
             <h2>Ahoj, ${escapeHtml(meno)} 👋</h2>
             <p style="margin: 0; font-size: 15px; line-height: 1.5;">potvrdzujeme, že si si dňa <strong>${escapeHtml(formatEmailDate(datumVypozicania))}</strong> úspešne požičal(a) knihu:</p>
             <div style="background-color: #f0f7ff; border: 1px solid #bae0ff; border-left: 4px solid #1890ff; border-radius: 6px; padding: 12px 16px; margin: 15px 0;">
-                <p style="margin: 0; font-size: 15px; line-height: 1.5;">Kniha: <strong>${escapeHtml(nazovKnihy || 'Kniha')}</strong><br>Autor: <strong>${escapeHtml(autor || '')}</strong></p>
+                <p style="margin: 0; font-size: 15px; line-height: 1.5;">Kniha: <strong>${escapeHtml(nazovKnihy || 'Kniha')}</strong><br>Autor: <strong>${escapeHtml(autor || '')}</strong><br>Kategória: <strong>${escapeHtml(kategoria || 'Iné')}</strong></p>
             </div>
+            <p style="margin: 0; font-size: 15px; line-height: 1.5;">Výpožičná doba je 30 dní od dátumu požičania.</p>
             <p style="margin: 0; font-size: 15px; line-height: 1.5;">Prajeme príjemné čítanie!</p>
             <p style="padding-top: 16px; border-top: 1px solid #eaeaea;"><strong>Tvoja Oratkovská Knižnica Saleziáni Bardejov</strong></p>
         </div>
     `;
 }
 
-function buildReturnConfirmationHtml(meno, nazovKnihy, autor, datumVratena) {
+function buildReturnConfirmationHtml(meno, nazovKnihy, autor, kategoria, datumVratena) {
     return `
         <div style="font-family: system-ui, sans-serif, Arial; font-size: 16px;">
             <h2>Ahoj, ${escapeHtml(meno)} 👋</h2>
             <p style="margin: 0; font-size: 15px; line-height: 1.5;">potvrdzujeme, že si dňa <strong>${escapeHtml(formatEmailDate(datumVratena))}</strong> úspešne vrátil(a) knihu:</p>
             <div style="background-color: #f0f7ff; border: 1px solid #bae0ff; border-left: 4px solid #1890ff; border-radius: 6px; padding: 12px 16px; margin: 15px 0;">
-                <p style="margin: 0; font-size: 15px; line-height: 1.5;">Kniha: <strong>${escapeHtml(nazovKnihy || 'Kniha')}</strong><br>Autor: <strong>${escapeHtml(autor || '')}</strong></p>
+                <p style="margin: 0; font-size: 15px; line-height: 1.5;">Kniha: <strong>${escapeHtml(nazovKnihy || 'Kniha')}</strong><br>Autor: <strong>${escapeHtml(autor || '')}</strong><br>Kategória: <strong>${escapeHtml(kategoria || 'Iné')}</strong></p>
             </div>
             <p style="margin: 0; font-size: 15px; line-height: 1.5;">Ďakujeme za vrátenie a tešíme sa na Tvoju ďalšiu návštevu!</p>
             <p style="padding-top: 16px; border-top: 1px solid #eaeaea;"><strong>Tvoja Oratkovská Knižnica Saleziáni Bardejov</strong></p>
@@ -727,21 +730,21 @@ function buildReturnConfirmationHtml(meno, nazovKnihy, autor, datumVratena) {
     `;
 }
 
-async function sendBorrowConfirmation(email, meno, nazovKnihy, autor, datumVypozicania) {
+async function sendBorrowConfirmation(email, meno, nazovKnihy, autor, kategoria, datumVypozicania) {
     return sendEmailJsTemplate(
         EMAILJS_TRANSACTION_TEMPLATE_ID,
         email,
         'Potvrdenie požičania knihy',
-        buildBorrowConfirmationHtml(meno || 'čitateľ', nazovKnihy, autor, datumVypozicania)
+        buildBorrowConfirmationHtml(meno || 'čitateľ', nazovKnihy, autor, kategoria, datumVypozicania)
     );
 }
 
-async function sendReturnConfirmation({ email, meno, nazovKnihy, autor, datumVratena }) {
+async function sendReturnConfirmation({ email, meno, nazovKnihy, autor, kategoria, datumVratena }) {
     return sendEmailJsTemplate(
         EMAILJS_TRANSACTION_TEMPLATE_ID,
         email,
         'Potvrdenie vrátenia knihy',
-        buildReturnConfirmationHtml(meno || 'čitateľ', nazovKnihy, autor, datumVratena)
+        buildReturnConfirmationHtml(meno || 'čitateľ', nazovKnihy, autor, kategoria, datumVratena)
     );
 }
 
@@ -750,6 +753,7 @@ function buildReminderEmail(isFirstReminder, loan) {
     const meno = escapeHtml(loan.meno || 'čitateľ');
     const nazovKnihy = escapeHtml(bookData?.nazov || 'Kniha');
     const autor = escapeHtml(bookData?.autor || '');
+    const kategoria = escapeHtml(bookData?.kategoria || 'Iné');
     const datumVypozicania = escapeHtml(formatEmailDate(loan.datum_vypozicania));
     const dnes = new Date().toISOString().slice(0, 10);
     const pocetDni = daysBetweenDates(loan.datum_vypozicania, dnes);
@@ -770,7 +774,7 @@ function buildReminderEmail(isFirstReminder, loan) {
                 <h2>Ahoj, ${meno}</h2>
                 <p>${intro}</p>
                 <div style="background-color: #f0f7ff; border: 1px solid #bae0ff; border-left: 4px solid #1890ff; border-radius: 6px; padding: 12px 16px; margin: 15px 0;">
-                    <p style="margin: 0; font-size: 15px; line-height: 1.5;">📖 Knihu máš požičanú od <strong>${datumVypozicania}</strong>, t.j. <strong style="color: #092b00; font-size: 16px;">${pocetDni} dní</strong>.</p>
+                    <p style="margin: 0; font-size: 15px; line-height: 1.5;">Kategória: <strong>${kategoria}</strong><br>📖 Knihu máš požičanú od <strong>${datumVypozicania}</strong>, t.j. <strong style="color: #092b00; font-size: 16px;">${pocetDni} dní</strong>.</p>
                 </div>
                 <p>${followUp}</p>
                 <p>Želáme Ti krásne a nerušené čítanie!</p>
@@ -1098,7 +1102,7 @@ async function loadAdminBorrows() {
                 datum_vypozicania,
                 posledna_pripomienka,
                 kniha_id,
-                knihy ( nazov, autor )
+                knihy ( nazov, autor, kategoria )
             `)
             .is('datum_vratenia', null);
 
