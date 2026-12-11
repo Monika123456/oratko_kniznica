@@ -40,8 +40,10 @@
     <form id="authForm" class="auth-form" novalidate>
       <input type="email" id="authEmail" autocomplete="email" required placeholder="Váš e-mail">
       <input type="password" id="authPassword" autocomplete="current-password" required minlength="8" placeholder="Heslo (aspoň 8 znakov)">
+      <input type="text" id="readerName" autocomplete="name" placeholder="Meno a priezvisko" hidden>
       <button type="submit">Prihlásiť sa</button>
       <button type="button" data-action="sign-up">Vytvoriť účet</button>
+      <button type="button" data-action="cancel-sign-up" hidden>Zrušiť registráciu</button>
       <button type="button" class="btn-secondary" data-action="request-password-reset">Zabudnuté heslo</button>
     </form>
     <form id="resetPasswordForm" class="auth-form" novalidate hidden>
@@ -110,13 +112,13 @@
       <h2>Požičať knihu</h2>
       <button type="button" class="btn-close" data-action="close-borrow">✕</button>
     </div>
-    <div id="borrowModalBookTitle" style="font-weight: 700; margin-bottom: 15px; color: var(--primary);"></div>
+    <div style="margin-bottom: 15px;">
+      <div id="borrowModalBookTitle" style="font-weight: 700; color: var(--primary);"></div>
+      <div><strong>Autor:</strong> <span id="borrowModalBookAuthor"></span></div>
+      <div><strong>Kategória:</strong> <span id="borrowModalBookCategory"></span></div>
+    </div>
     <form id="borrowForm" novalidate>
       <input type="hidden" id="borrowBookId">
-      <div class="form-group">
-        <label for="borrowName">Vaše meno a priezvisko:</label>
-        <input type="text" id="borrowName" required placeholder="Napr. Ján Novák">
-      </div>
       <button type="submit" style="width: 100%; padding: 12px; font-size: 15px;">Potvrdiť výpožičku</button>
     </form>
   </div>

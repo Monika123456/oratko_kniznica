@@ -285,7 +285,7 @@ function renderBooks(booksToRender) {
 // ==========================================
 // 2. MODÁLNE OKNO: POŽIČANIE KNIHY (ČITATEĽ)
 // ==========================================
-function openBorrowModal(bookId, bookTitle) {
+function openBorrowModal(book) {
     if (!currentUser) {
         showNotice('Na požičanie knihy sa najprv prihláste alebo vytvorte účet.', 'error');
         return;
@@ -294,13 +294,13 @@ function openBorrowModal(bookId, bookTitle) {
     const modal = document.getElementById('borrowModal');
     const bookIdInput = document.getElementById('borrowBookId');
     const bookTitleDiv = document.getElementById('borrowModalBookTitle');
+    const bookAuthor = document.getElementById('borrowModalBookAuthor');
+    const bookCategory = document.getElementById('borrowModalBookCategory');
 
-    if (bookIdInput) bookIdInput.value = bookId;
-    if (bookTitleDiv) bookTitleDiv.innerText = bookTitle;
-
-    const borrowNameInput = document.getElementById('borrowName');
-    const suggestedName = currentUser.user_metadata?.full_name || currentUser.user_metadata?.name || '';
-    if (borrowNameInput) borrowNameInput.value = suggestedName;
+    if (bookIdInput) bookIdInput.value = book.id;
+    if (bookTitleDiv) bookTitleDiv.textContent = book.nazov;
+    if (bookAuthor) bookAuthor.textContent = book.autor || 'Neznámy autor';
+    if (bookCategory) bookCategory.textContent = book.kategoria || 'Všeobecné';
 
     if (modal) {
         modal.style.display = 'flex';
@@ -384,7 +384,8 @@ async function submitBorrowForm(event) {
     if (borrowSubmissionInProgress) return;
 
     const bookId = document.getElementById('borrowBookId')?.value;
-    const nameInput = document.getElementById('borrowName')?.value.trim();
+    const readerName = currentUser?.user_metadata?.full_name || currentUser?.user_metadata?.name;
+    const borrowerName = typeof readerName === 'string' ? readerName.trim() : '';
 
     if (!currentUser) {
         closeBorrowModal();
@@ -392,10 +393,19 @@ async function submitBorrowForm(event) {
         return;
     }
 
-    if (!bookId || !nameInput) {
+    if (!bookId) {
         showFeedbackModal({
             title: 'Skontrolujte údaje',
-            message: 'Zadajte svoje meno a priezvisko.',
+            message: 'Nepodarilo sa určiť vybranú knihu. Zavrite okno a skúste to znova.',
+            type: 'error'
+        });
+        return;
+    }
+
+    if (!borrowerName) {
+        showFeedbackModal({
+            title: 'V účte chýba meno',
+            message: 'Meno tohto účtu nie je uložené. Obráťte sa na správcu knižnice.',
             type: 'error'
         });
         return;
@@ -424,7 +434,7 @@ async function submitBorrowForm(event) {
     try {
         const { error } = await supabaseClient.rpc('create_borrow', {
             p_kniha_id: Number.parseInt(bookId, 10),
-            p_meno: nameInput
+            p_meno: borrowerName
         });
 
         if (error) {
@@ -442,7 +452,7 @@ async function submitBorrowForm(event) {
         try {
             confirmationSent = await sendBorrowConfirmation(
                 currentUser.email,
-                nameInput,
+                borrowerName,
                 book.nazov,
                 book.autor,
                 new Date()
@@ -802,7 +812,10 @@ function updateAuthUi() {
     if (currentUserEmail) currentUserEmail.textContent = currentUser?.email || 'Neprihlásený';
 
     if (adminStatus) {
-        adminStatus.textContent = !currentUser ? '' : (isAdmin ? 'Administrátor' : 'Čitateľ');
+        const readerName = currentUser?.user_metadata?.full_name || currentUser?.user_metadata?.name;
+        adminStatus.textContent = !currentUser
+            ? ''
+            : (isAdmin ? 'Administrátor' : (readerName ? `Čitateľ: ${readerName}` : 'Čitateľ'));
         adminStatus.style.color = isAdmin ? 'var(--success-text)' : 'var(--text-muted)';
         adminStatus.hidden = !currentUser;
     }
@@ -872,13 +885,51 @@ async function signIn(event) {
     }
 }
 
-async function signUp() {
+function beginSignUp() {
+    const readerNameInput = document.getElementById('readerName');
+    const signInButton = document.querySelector('#authForm button[type="submit"]');
+    const signUpButton = document.querySelector('[data-action="sign-up"]');
+    const cancelSignUpButton = document.querySelector('[data-action="cancel-sign-up"]');
+    const resetPasswordButton = document.querySelector('[data-action="request-password-reset"]');
+
+    if (readerNameInput) readerNameInput.hidden = false;
+    if (signInButton) signInButton.hidden = true;
+    if (signUpButton) signUpButton.textContent = 'Dokončiť registráciu';
+    if (cancelSignUpButton) cancelSignUpButton.hidden = false;
+    if (resetPasswordButton) resetPasswordButton.hidden = true;
+    readerNameInput?.focus();
+}
+
+function cancelSignUp() {
+    const readerNameInput = document.getElementById('readerName');
+    const signInButton = document.querySelector('#authForm button[type="submit"]');
+    const signUpButton = document.querySelector('[data-action="sign-up"]');
+    const cancelSignUpButton = document.querySelector('[data-action="cancel-sign-up"]');
+    const resetPasswordButton = document.querySelector('[data-action="request-password-reset"]');
+
+    if (readerNameInput) {
+        readerNameInput.value = '';
+        readerNameInput.hidden = true;
+    }
+    if (signInButton) signInButton.hidden = false;
+    if (signUpButton) signUpButton.textContent = 'Vytvoriť účet';
+    if (cancelSignUpButton) cancelSignUpButton.hidden = true;
+    if (resetPasswordButton) resetPasswordButton.hidden = false;
+}
+
+async function signUp(event) {
+    event?.preventDefault();
     const emailInput = document.getElementById('authEmail');
     const email = emailInput?.value.trim().toLowerCase();
     const password = document.getElementById('authPassword')?.value;
+    const readerName = document.getElementById('readerName')?.value.trim();
 
     if (!email || !password) {
         showNotice('Na vytvorenie účtu zadajte e-mail a heslo.', 'error');
+        return;
+    }
+    if (!readerName) {
+        showNotice('Na vytvorenie účtu zadajte svoje meno a priezvisko.', 'error');
         return;
     }
     if (!emailInput?.validity.valid) {
@@ -894,12 +945,16 @@ async function signUp() {
         const { data, error } = await supabaseClient.auth.signUp({
             email,
             password,
-            options: { emailRedirectTo: window.location.href.split('#')[0] }
+            options: {
+                emailRedirectTo: window.location.href.split('#')[0],
+                data: { full_name: readerName }
+            }
         });
 
         if (error) throw error;
 
         document.getElementById('authPassword').value = '';
+        cancelSignUp();
         if (data.session) {
             showNotice('Účet bol vytvorený a prihlásenie prebehlo úspešne.', 'success');
         } else {
@@ -1516,7 +1571,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    document.getElementById('authForm')?.addEventListener('submit', signIn);
+    document.getElementById('authForm')?.addEventListener('submit', event => {
+        if (document.getElementById('readerName')?.hidden === false) {
+            signUp(event);
+        } else {
+            signIn(event);
+        }
+    });
     document.getElementById('borrowForm')?.addEventListener('submit', submitBorrowForm);
     document.getElementById('resetPasswordForm')?.addEventListener('submit', updatePassword);
     document.getElementById('adminFilterSelect')?.addEventListener('change', renderAdminBorrows);
@@ -1597,7 +1658,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 break;
             case 'borrow': {
                 const book = allBooks.find(item => String(item.id) === button.dataset.bookId);
-                if (book) openBorrowModal(book.id, book.nazov);
+                if (book) openBorrowModal(book);
                 break;
             }
             case 'return-book':
@@ -1642,7 +1703,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 clearCatalogFilters();
                 break;
             case 'sign-up':
-                signUp();
+                if (document.getElementById('readerName')?.hidden) {
+                    beginSignUp();
+                } else {
+                    signUp();
+                }
+                break;
+            case 'cancel-sign-up':
+                cancelSignUp();
                 break;
             case 'request-password-reset':
                 requestPasswordReset();
