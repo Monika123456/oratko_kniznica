@@ -711,7 +711,7 @@ function buildBorrowConfirmationHtml(meno, nazovKnihy, autor, kategoria, datumVy
             <h2>Ahoj, ${escapeHtml(meno)}.</h2>
             <p style="margin: 0; font-size: 15px; line-height: 1.5;">Potvrdzujeme, že si si dňa <strong>${escapeHtml(formatEmailDate(datumVypozicania))}</strong> úspešne požičal(a) knihu:</p>
             <div style="background-color: #f0f7ff; border: 1px solid #bae0ff; border-left: 4px solid #1890ff; border-radius: 6px; padding: 12px 16px; margin: 15px 0;">
-                <p style="margin: 0; font-size: 15px; line-height: 1.5;">Kniha: <strong>${escapeHtml(nazovKnihy || 'Kniha')}</strong><br>Autor: <strong>${escapeHtml(autor || '')}</strong><br>Kategória: <strong>${escapeHtml(kategoria || 'Iné')}</strong></p>
+                <p style="margin: 0; font-size: 17px; line-height: 1.5;">Kniha: <strong>${escapeHtml(nazovKnihy || 'Kniha')}</strong><br>Autor: <strong>${escapeHtml(autor || '')}</strong><br>Kategória: <strong>${escapeHtml(kategoria || 'Iné')}</strong></p>
             </div>
             <p style="margin: 0; font-size: 15px; line-height: 1.5;">Výpožičná doba je 30 dní od dátumu požičania.</p>
             <p style="margin: 0; font-size: 15px; line-height: 1.5;">Prajeme príjemné čítanie!</p>
@@ -726,7 +726,7 @@ function buildReturnConfirmationHtml(meno, nazovKnihy, autor, kategoria, datumVr
             <h2>Ahoj, ${escapeHtml(meno)}.</h2>
             <p style="margin: 0; font-size: 15px; line-height: 1.5;">Potvrdzujeme, že si dňa <strong>${escapeHtml(formatEmailDate(datumVratena))}</strong> úspešne vrátil(a) knihu:</p>
             <div style="background-color: #f0f7ff; border: 1px solid #bae0ff; border-left: 4px solid #1890ff; border-radius: 6px; padding: 12px 16px; margin: 15px 0;">
-                <p style="margin: 0; font-size: 15px; line-height: 1.5;">Kniha: <strong>${escapeHtml(nazovKnihy || 'Kniha')}</strong><br>Autor: <strong>${escapeHtml(autor || '')}</strong><br>Kategória: <strong>${escapeHtml(kategoria || 'Iné')}</strong></p>
+                <p style="margin: 0; font-size: 17px; line-height: 1.5;">Kniha: <strong>${escapeHtml(nazovKnihy || 'Kniha')}</strong><br>Autor: <strong>${escapeHtml(autor || '')}</strong><br>Kategória: <strong>${escapeHtml(kategoria || 'Iné')}</strong></p>
             </div>
             <p style="margin: 0; font-size: 15px; line-height: 1.5;">Ďakujeme za vrátenie a tešíme sa na Tvoju ďalšiu návštevu!</p>
             <p style="padding-top: 16px; border-top: 1px solid #eaeaea;"><strong>Tvoja Oratkovská Knižnica Saleziáni Bardejov</strong></p>
