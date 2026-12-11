@@ -287,7 +287,7 @@ function renderBooks(booksToRender) {
 // ==========================================
 function openBorrowModal(book) {
     if (!currentUser) {
-        showNotice('Na požičanie knihy sa najprv prihláste alebo vytvorte účet.', 'error');
+        showNotice('Na požičanie knihy sa najprv prihlás alebo si vytvor účet.', 'error');
         return;
     }
 
@@ -389,14 +389,14 @@ async function submitBorrowForm(event) {
 
     if (!currentUser) {
         closeBorrowModal();
-        showNotice('Na požičanie knihy sa najprv prihláste.', 'error');
+        showNotice('Na požičanie knihy sa najprv prihlás.', 'error');
         return;
     }
 
     if (!bookId) {
         showFeedbackModal({
-            title: 'Skontrolujte údaje',
-            message: 'Nepodarilo sa určiť vybranú knihu. Zavrite okno a skúste to znova.',
+            title: 'Skontroluj údaje',
+            message: 'Nepodarilo sa určiť vybranú knihu. Zavri okno a skús to znova.',
             type: 'error'
         });
         return;
@@ -405,7 +405,7 @@ async function submitBorrowForm(event) {
     if (!borrowerName) {
         showFeedbackModal({
             title: 'V účte chýba meno',
-            message: 'Meno tohto účtu nie je uložené. Obráťte sa na správcu knižnice.',
+            message: 'Meno tohto účtu nie je uložené. Obráť sa na správcu knižnice.',
             type: 'error'
         });
         return;
@@ -415,7 +415,7 @@ async function submitBorrowForm(event) {
     if (!book) {
         showFeedbackModal({
             title: 'Kniha sa nenašla',
-            message: 'Obnovte katalóg a skúste to znova.',
+            message: 'Obnov katalóg a skús to znova.',
             type: 'error'
         });
         return;
@@ -426,7 +426,7 @@ async function submitBorrowForm(event) {
     if (submitButton) submitButton.disabled = true;
     showFeedbackModal({
         title: 'Spracúvam výpožičku',
-        message: 'Čakajte, prosím. Výpožičku teraz potvrdzujeme.',
+        message: 'Počkaj, prosím. Výpožičku teraz potvrdzujeme.',
         type: 'loading',
         busy: true
     });
@@ -443,7 +443,7 @@ async function submitBorrowForm(event) {
 
         showFeedbackModal({
             title: 'Výpožička je zaevidovaná',
-            message: 'Ešte odosielame potvrdenie na váš e-mail.',
+            message: 'Ešte odosielame potvrdenie na Tvoj e-mail.',
             type: 'loading',
             busy: true
         });
@@ -478,7 +478,7 @@ async function submitBorrowForm(event) {
         console.error('Chyba pri vytváraní výpožičky:', err);
         showFeedbackModal({
             title: 'Výpožičku sa nepodarilo vytvoriť',
-            message: err.message || 'Skúste to, prosím, znova.',
+            message: err.message || 'Skús to, prosím, znova.',
             type: 'error'
         });
     } finally {
@@ -499,7 +499,7 @@ function openUserBorrowsModal() {
         console.error('Modálne okno pre výpožičky nebolo v HTML nájdené.');
         showFeedbackModal({
             title: 'Výpožičky nie sú dostupné',
-            message: 'Obnovte stránku a skúste to znova.',
+            message: 'Obnov stránku a skús to znova.',
             type: 'error'
         });
     }
@@ -517,11 +517,11 @@ async function loadUserBorrows() {
 
     if (!container) return;
     if (!currentUser) {
-        container.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 10px;">Ak chcete zobraziť svoje výpožičky, prihláste sa vo formulári na stránke.</p>';
+        container.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 10px;">Ak si chceš zobraziť svoje výpožičky, prihlás sa vo formulári na stránke.</p>';
         return;
     }
 
-    container.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 10px;">Načítavam vaše výpožičky...</p>';
+    container.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 10px;">Načítavam Tvoje výpožičky...</p>';
 
     try {
         const { data: userBorrows, error } = await supabaseClient
@@ -531,7 +531,8 @@ async function loadUserBorrows() {
                 datum_vypozicania,
                 knihy (
                     nazov,
-                    autor
+                    autor,
+                    kategoria
                 )
             `)
                 .eq('user_id', currentUser.id)
@@ -544,7 +545,7 @@ async function loadUserBorrows() {
         }
 
         if (!userBorrows || userBorrows.length === 0) {
-            container.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 15px;">Nemáte žiadne aktívne výpožičky.</p>';
+            container.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 15px;">Nemáš žiadne aktívne výpožičky.</p>';
             return;
         }
 
@@ -554,6 +555,7 @@ async function loadUserBorrows() {
                     <tr>
                         <th>Kniha</th>
                         <th>Autor</th>
+                        <th>Kategória</th>
                         <th>Dátum výpožičky</th>
                         <th style="text-align: right;">Akcia</th>
                     </tr>
@@ -564,6 +566,7 @@ async function loadUserBorrows() {
         userBorrows.forEach(item => {
             const knihaNazov = item.knihy ? item.knihy.nazov : 'Neznáma kniha';
             const knihaAutor = item.knihy ? item.knihy.autor : 'Neznámy autor';
+            const knihaKategoria = item.knihy?.kategoria || 'Iné';
             const datum = item.datum_vypozicania
                 ? new Date(item.datum_vypozicania).toLocaleDateString('sk-SK')
                 : 'Neznámy';
@@ -572,6 +575,7 @@ async function loadUserBorrows() {
                 <tr>
                     <td><strong>${escapeHtml(knihaNazov)}</strong></td>
                     <td>${escapeHtml(knihaAutor)}</td>
+                    <td>${escapeHtml(knihaKategoria)}</td>
                     <td>${datum}</td>
                     <td style="text-align: right;">
                         <button class="btn-return" data-action="return-book" data-borrow-id="${item.id}" data-book-title="${escapeHtml(knihaNazov)}">Vrátiť</button>
@@ -592,7 +596,7 @@ async function loadUserBorrows() {
 function returnBook(borrowId, bookTitle) {
     showFeedbackModal({
         title: bookTitle ? `Vrátiť knihu „${bookTitle}“?` : 'Vrátiť knihu?',
-        message: 'Potvrďte, že ste knihu odovzdali späť do knižnice.',
+        message: 'Potvrď, že si knihu odovzdal/-a späť do knižnice.',
         type: 'confirm',
         confirmLabel: 'Potvrdiť vrátenie',
         closeLabel: 'Zrušiť',
@@ -606,7 +610,7 @@ async function processBookReturn(borrowId, bookTitle) {
     returnSubmissionInProgress = true;
     showFeedbackModal({
         title: 'Spracúvam vrátenie',
-        message: 'Čakajte, prosím. Vrátenie knihy teraz zaznamenávame.',
+        message: 'Čakaj, prosím. Vrátenie knihy teraz zaznamenávame.',
         type: 'loading',
         busy: true
     });
@@ -622,7 +626,7 @@ async function processBookReturn(borrowId, bookTitle) {
 
         showFeedbackModal({
             title: bookTitle ? `Vrátenie knihy „${bookTitle}“ je zaevidované` : 'Vrátenie je zaevidované',
-            message: 'Ešte odosielame potvrdenie na váš e-mail.',
+            message: 'Ešte odosielame potvrdenie na Tvoj e-mail.',
             type: 'loading',
             busy: true
         });
@@ -674,7 +678,7 @@ async function processBookReturn(borrowId, bookTitle) {
         console.error('Chyba pri vrátení knihy:', err);
         showFeedbackModal({
             title: 'Knihu sa nepodarilo vrátiť',
-            message: err.message || 'Skúste to, prosím, znova.',
+            message: err.message || 'Skús to, prosím, znova.',
             type: 'error'
         });
     } finally {
@@ -704,8 +708,8 @@ async function sendEmailJsTemplate(templateId, email, subject, bodyHtml) {
 function buildBorrowConfirmationHtml(meno, nazovKnihy, autor, kategoria, datumVypozicania) {
     return `
         <div style="font-family: system-ui, sans-serif, Arial; font-size: 16px;">
-            <h2>Ahoj, ${escapeHtml(meno)} 👋</h2>
-            <p style="margin: 0; font-size: 15px; line-height: 1.5;">potvrdzujeme, že si si dňa <strong>${escapeHtml(formatEmailDate(datumVypozicania))}</strong> úspešne požičal(a) knihu:</p>
+            <h2>Ahoj, ${escapeHtml(meno)}.</h2>
+            <p style="margin: 0; font-size: 15px; line-height: 1.5;">Potvrdzujeme, že si si dňa <strong>${escapeHtml(formatEmailDate(datumVypozicania))}</strong> úspešne požičal(a) knihu:</p>
             <div style="background-color: #f0f7ff; border: 1px solid #bae0ff; border-left: 4px solid #1890ff; border-radius: 6px; padding: 12px 16px; margin: 15px 0;">
                 <p style="margin: 0; font-size: 15px; line-height: 1.5;">Kniha: <strong>${escapeHtml(nazovKnihy || 'Kniha')}</strong><br>Autor: <strong>${escapeHtml(autor || '')}</strong><br>Kategória: <strong>${escapeHtml(kategoria || 'Iné')}</strong></p>
             </div>
@@ -719,8 +723,8 @@ function buildBorrowConfirmationHtml(meno, nazovKnihy, autor, kategoria, datumVy
 function buildReturnConfirmationHtml(meno, nazovKnihy, autor, kategoria, datumVratena) {
     return `
         <div style="font-family: system-ui, sans-serif, Arial; font-size: 16px;">
-            <h2>Ahoj, ${escapeHtml(meno)} 👋</h2>
-            <p style="margin: 0; font-size: 15px; line-height: 1.5;">potvrdzujeme, že si dňa <strong>${escapeHtml(formatEmailDate(datumVratena))}</strong> úspešne vrátil(a) knihu:</p>
+            <h2>Ahoj, ${escapeHtml(meno)}.</h2>
+            <p style="margin: 0; font-size: 15px; line-height: 1.5;">Potvrdzujeme, že si dňa <strong>${escapeHtml(formatEmailDate(datumVratena))}</strong> úspešne vrátil(a) knihu:</p>
             <div style="background-color: #f0f7ff; border: 1px solid #bae0ff; border-left: 4px solid #1890ff; border-radius: 6px; padding: 12px 16px; margin: 15px 0;">
                 <p style="margin: 0; font-size: 15px; line-height: 1.5;">Kniha: <strong>${escapeHtml(nazovKnihy || 'Kniha')}</strong><br>Autor: <strong>${escapeHtml(autor || '')}</strong><br>Kategória: <strong>${escapeHtml(kategoria || 'Iné')}</strong></p>
             </div>
@@ -748,38 +752,59 @@ async function sendReturnConfirmation({ email, meno, nazovKnihy, autor, kategori
     );
 }
 
-function buildReminderEmail(isFirstReminder, loan) {
+function buildReminderEmail(loan, isFirstReminder, daysBorrowed) {
     const bookData = Array.isArray(loan.knihy) ? loan.knihy[0] : loan.knihy;
     const meno = escapeHtml(loan.meno || 'čitateľ');
     const nazovKnihy = escapeHtml(bookData?.nazov || 'Kniha');
     const autor = escapeHtml(bookData?.autor || '');
     const kategoria = escapeHtml(bookData?.kategoria || 'Iné');
     const datumVypozicania = escapeHtml(formatEmailDate(loan.datum_vypozicania));
-    const dnes = new Date().toISOString().slice(0, 10);
-    const pocetDni = daysBetweenDates(loan.datum_vypozicania, dnes);
 
     const intro = isFirstReminder
-        ? `Veríme, že Ti kniha <strong>„${nazovKnihy}“</strong> od autora <strong>${autor}</strong> robí príjemnú spoločnosť.`
-        : `Evidujeme, že kniha <strong>„${nazovKnihy}“</strong> od autora <strong>${autor}</strong> je stále požičaná. Požičal(a) si si ju dňa <strong>${datumVypozicania}</strong>, teda už <strong>${pocetDni} dní</strong>.`;
+        ? 'Veríme, že Ti kniha robí príjemnú spoločnosť.'
+        : 'Evidujeme, že kniha je stále požičaná.';
+
     const followUp = isFirstReminder
-        ? 'Pokojne si ju dočítaj vlastným tempom. Chceli sme Ti len dať vedieť, ako letí čas, a pripomenúť, že keď budeš mať knihu dočítanú, v knižnici sa na ňu určite tešia aj ďalší čitatelia.'
-        : 'Ak si knihu už vrátil(a), prosíme, daj nám vedieť, aby sme mohli opraviť evidenciu. Ak ju ešte máš, prosíme o jej vrátenie, keď to bude možné.';
+        ? 'Pokojne si ju dočítaj vlastným tempom. Chceli sme Ti len pripomenúť, že keď budeš mať knihu dočítanú, v knižnici sa na ňu určite tešia aj ďalší čitatelia.'
+        : 'Ak si knihu už vrátil(a), prosíme, zaeviduj zmenu na stránke Oratkovskej Knižnice alebo nám daj vedieť, aby sme mohli opraviť evidenciu. Ak ju ešte máš, prosíme o jej vrátenie, keď to bude možné.';
 
     return {
         subject: isFirstReminder
             ? 'Pripomienka k požičanej knihe'
             : 'Opakovaná pripomienka k požičanej knihe',
-        bodyHtml: `
-            <div style="font-family: system-ui, sans-serif, Arial; font-size: 16px;">
-                <h2>Ahoj, ${meno}</h2>
-                <p>${intro}</p>
-                <div style="background-color: #f0f7ff; border: 1px solid #bae0ff; border-left: 4px solid #1890ff; border-radius: 6px; padding: 12px 16px; margin: 15px 0;">
-                    <p style="margin: 0; font-size: 15px; line-height: 1.5;">Kategória: <strong>${kategoria}</strong><br>📖 Knihu máš požičanú od <strong>${datumVypozicania}</strong>, t.j. <strong style="color: #092b00; font-size: 16px;">${pocetDni} dní</strong>.</p>
+        body_html: `
+            <div style="font-family: system-ui, sans-serif, Arial; font-size: 16px; color: #243247; line-height: 1.6;">
+                <h2 style="margin: 0 0 16px; color: #183b35;">Ahoj, ${meno}.</h2>
+
+                <p style="margin: 0 0 16px;">${intro}</p>
+
+                <div style="background-color: #f5f8f6; border: 1px solid #dce8e1; border-radius: 10px; padding: 18px 20px; margin: 20px 0;">
+                    <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #587267; margin-bottom: 6px;">
+                        Požičaná kniha
+                    </div>
+                    <div style="font-size: 21px; line-height: 1.3; font-weight: 700; color: #183b35;">
+                        „${nazovKnihy}“
+                    </div>
+                    ${autor ? `<div style="margin-top: 4px; color: #52635c;">${autor}</div>` : ''}
+                    <div style="margin-top: 14px;">
+                        <span style="display: inline-block; background-color: #e4efe8; color: #315846; border-radius: 999px; padding: 4px 10px; font-size: 13px; font-weight: 600;">
+                            ${kategoria}
+                        </span>
+                    </div>
                 </div>
+
+                <div style="background-color: #f0f7ff; border: 1px solid #bae0ff; border-left: 4px solid #1890ff; border-radius: 6px; padding: 12px 16px; margin: 18px 0;">
+                    <p style="margin: 0; font-size: 15px; line-height: 1.5;">
+                        📖 Knihu máš požičanú od <strong>${datumVypozicania}</strong>,
+                        teda už <strong style="color: #092b00; font-size: 16px;">${daysBorrowed} dní</strong>.
+                    </p>
+                </div>
+
                 <p>${followUp}</p>
                 <p>Želáme Ti krásne a nerušené čítanie!</p>
-                <hr>
-                <p>S pozdravom,<br><strong>Tvoja Oratkovská Knižnica</strong></p>
+
+                <hr style="border: 0; border-top: 1px solid #e3e8e5; margin: 24px 0 16px;">
+                <p style="margin: 0;">S pozdravom,<br><strong>Tvoja Oratkovská Knižnica</strong></p>
             </div>
         `
     };
@@ -867,11 +892,11 @@ async function signIn(event) {
     const password = document.getElementById('authPassword')?.value;
 
     if (!email || !password) {
-        showNotice('Zadajte e-mail a heslo.', 'error');
+        showNotice('Zadaj e-mail a heslo.', 'error');
         return;
     }
     if (!emailInput?.validity.valid) {
-        showNotice('Zadajte platnú e-mailovú adresu.', 'error');
+        showNotice('Zadaj platnú e-mailovú adresu.', 'error');
         return;
     }
     if (password.length < 8) {
@@ -929,15 +954,15 @@ async function signUp(event) {
     const readerName = document.getElementById('readerName')?.value.trim();
 
     if (!email || !password) {
-        showNotice('Na vytvorenie účtu zadajte e-mail a heslo.', 'error');
+        showNotice('Na vytvorenie účtu zadaj e-mail a heslo.', 'error');
         return;
     }
     if (!readerName) {
-        showNotice('Na vytvorenie účtu zadajte svoje meno a priezvisko.', 'error');
+        showNotice('Na vytvorenie účtu zadaj svoje meno a priezvisko.', 'error');
         return;
     }
     if (!emailInput?.validity.valid) {
-        showNotice('Zadajte platnú e-mailovú adresu.', 'error');
+        showNotice('Zadaj platnú e-mailovú adresu.', 'error');
         return;
     }
     if (password.length < 8) {
@@ -962,7 +987,7 @@ async function signUp(event) {
         if (data.session) {
             showNotice('Účet bol vytvorený a prihlásenie prebehlo úspešne.', 'success');
         } else {
-            showNotice('Účet bol vytvorený. Potvrďte ho cez odkaz, ktorý sme poslali e-mailom.', 'success');
+            showNotice('Účet bol vytvorený. Potvrď ho cez odkaz, ktorý sme poslali e-mailom.', 'success');
         }
     } catch (error) {
         showNotice(`Účet sa nepodarilo vytvoriť: ${error.message || 'Chyba spojenia.'}`, 'error');
@@ -972,17 +997,17 @@ async function signUp(event) {
 async function requestPasswordReset() {
     const emailInput = document.getElementById('authEmail');
     if (!emailInput) {
-        showNotice('Formulár na obnovu hesla nie je dostupný. Obnovte stránku a skúste to znova.', 'error');
+        showNotice('Formulár na obnovu hesla nie je dostupný. Obnov stránku a skús to znova.', 'error');
         return;
     }
 
     const email = emailInput.value.trim().toLowerCase();
     if (!email) {
-        showNotice('Najprv zadajte e-mailovú adresu.', 'error');
+        showNotice('Najprv zadaj e-mailovú adresu.', 'error');
         return;
     }
     if (!emailInput.validity.valid) {
-        showNotice('Zadajte platnú e-mailovú adresu.', 'error');
+        showNotice('Zadaj platnú e-mailovú adresu.', 'error');
         return;
     }
 
@@ -1030,7 +1055,7 @@ async function signOut() {
     try {
         const { error } = await supabaseClient.auth.signOut();
         if (error) throw error;
-        showNotice('Boli ste odhlásený/-á.', 'success');
+        showNotice('Odhlásil/-a si sa.', 'success');
     } catch (error) {
         showNotice(`Odhlásenie sa nepodarilo: ${error.message || 'Chyba spojenia.'}`, 'error');
     }
@@ -1086,7 +1111,7 @@ async function loadAdminBorrows() {
     const container = document.getElementById('adminBorrowsList');
     if (!container) return;
     if (!isAdmin) {
-        container.textContent = 'Na zobrazenie prehľadu sa prihláste ako administrátor.';
+        container.textContent = 'Na zobrazenie prehľadu sa prihlás ako administrátor.';
         return;
     }
 
@@ -1313,7 +1338,7 @@ async function processManualReminder(loan, isFirstReminder) {
         if (!sent) {
             showFeedbackModal({
                 title: 'Pripomienku sa nepodarilo odoslať',
-                message: 'Skontrolujte pripojenie a nastavenia e-mailovej služby a skúste to znova.',
+                message: 'Skontroluj pripojenie a nastavenia e-mailovej služby a skús to znova.',
                 type: 'error'
             });
             return;
@@ -1346,7 +1371,7 @@ async function processManualReminder(loan, isFirstReminder) {
         console.error('Chyba pri odosielaní e-mailu:', err);
         showFeedbackModal({
             title: emailSent ? 'E-mail bol odoslaný, ale nastala chyba' : 'Pripomienku sa nepodarilo odoslať',
-            message: err.message || 'Skontrolujte nastavenia e-mailovej služby a skúste to znova.',
+            message: err.message || 'Skontroluj nastavenia e-mailovej služby a skús to znova.',
             type: emailSent ? 'warning' : 'error'
         });
     } finally {
@@ -1369,7 +1394,7 @@ async function importBooksFromExcel() {
     const confirmButton = document.getElementById('confirmBookImportButton');
 
     if (!fileInput || !fileInput.files || fileInput.files.length === 0) {
-        if (progressDiv) progressDiv.innerText = 'Najprv vyberte Excel súbor.';
+        if (progressDiv) progressDiv.innerText = 'Najprv vyber súbor Excelu.';
         return;
     }
 
@@ -1513,7 +1538,7 @@ async function confirmBookImport() {
         return;
     }
     if (!pendingBookImport || pendingBookImport.length === 0) {
-        showNotice('Najprv skontrolujte Excel súbor.', 'error');
+        showNotice('Najprv skontroluj súbor Excelu.', 'error');
         return;
     }
 
@@ -1548,7 +1573,7 @@ async function confirmBookImport() {
         pendingBookImport = null;
         if (confirmButton) confirmButton.style.display = 'none';
         if (progressDiv) {
-            progressDiv.innerText = `Import sa nepodarilo potvrdiť: ${err.message || 'Neznáma chyba'}. Pred opakovaním obnovte katalóg a skontrolujte, či sa knihy vložili.`;
+            progressDiv.innerText = `Import sa nepodarilo potvrdiť: ${err.message || 'Neznáma chyba'}. Pred opakovaním obnov katalóg a skontroluj, či sa knihy vložili.`;
         }
     } finally {
         if (confirmButton) confirmButton.disabled = false;
@@ -1677,7 +1702,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (!loan) {
                     showFeedbackModal({
                         title: 'Výpožička sa nenašla',
-                        message: 'Obnovte prehľad výpožičiek a skúste to znova.',
+                        message: 'Obnov prehľad výpožičiek a skús to znova.',
                         type: 'error'
                     });
                     break;

@@ -38,7 +38,7 @@
     </div>
 
     <form id="authForm" class="auth-form" novalidate>
-      <input type="email" id="authEmail" autocomplete="email" required placeholder="Váš e-mail">
+      <input type="email" id="authEmail" autocomplete="email" required placeholder="Tvoj e-mail">
       <input type="password" id="authPassword" autocomplete="current-password" required minlength="8" placeholder="Heslo (aspoň 8 znakov)">
       <input type="text" id="readerName" autocomplete="name" placeholder="Meno a priezvisko" hidden>
       <button type="submit">Prihlásiť sa</button>
@@ -113,9 +113,10 @@
       <button type="button" class="btn-close" data-action="close-borrow">✕</button>
     </div>
     <div style="margin-bottom: 15px;">
-      <div id="borrowModalBookTitle" style="font-weight: 700; color: var(--primary);"></div>
+      <div id="borrowModalBookTitle" style="margin-bottom: 6px; font-size: 21px; line-height: 1.3; font-weight: 700; overflow-wrap: anywhere; color: var(--primary);"></div>
       <div><strong>Autor:</strong> <span id="borrowModalBookAuthor"></span></div>
       <div><strong>Kategória:</strong> <span id="borrowModalBookCategory"></span></div>
+      <p style="margin: 12px 0 0; font-size: 14px; line-height: 1.5; color: var(--text-muted);">Naozaj si chceš túto knihu požičať? Výpožičná doba je <strong>30 dní</strong>.</p>
     </div>
     <form id="borrowForm" novalidate>
       <input type="hidden" id="borrowBookId">
@@ -132,10 +133,10 @@
       <button type="button" class="btn-close" data-action="close-user-borrows">✕</button>
     </div>
     <div id="userAuthSection" class="user-auth-section">
-      <p>Po prihlásení sa tu zobrazia iba vaše aktívne výpožičky.</p>
+      <p>Po prihlásení sa tu zobrazia iba Tvoje aktívne výpožičky.</p>
     </div>
     <div id="userBorrowsList">
-      <p style="text-align: center; color: var(--text-muted);">Na načítanie výpožičiek sa prihláste.</p>
+      <p style="text-align: center; color: var(--text-muted);">Prihlás sa, aby sa načítali Tvoje výpožičky.</p>
     </div>
   </div>
 </div>

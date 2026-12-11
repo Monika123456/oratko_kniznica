@@ -70,27 +70,50 @@ function buildReminderEmail(loan, isFirstReminder, daysBorrowed) {
     const datumVypozicania = escapeHtml(formatEmailDate(loan.datum_vypozicania));
 
     const intro = isFirstReminder
-        ? `Veríme, že Ti kniha <strong>„${nazovKnihy}“</strong> od autora <strong>${autor}</strong> robí príjemnú spoločnosť.`
-        : `Evidujeme, že kniha <strong>„${nazovKnihy}“</strong> od autora <strong>${autor}</strong> je stále požičaná. Požičal(a) si si ju dňa <strong>${datumVypozicania}</strong>, teda už <strong>${daysBorrowed} dní</strong>.`;
+        ? 'Veríme, že Ti kniha robí príjemnú spoločnosť.'
+        : 'Evidujeme, že kniha je stále požičaná.';
+
     const followUp = isFirstReminder
-        ? 'Pokojne si ju dočítaj vlastným tempom. Chceli sme Ti len dať vedieť, ako letí čas, a pripomenúť, že keď budeš mať knihu dočítanú, v knižnici sa na ňu určite tešia aj ďalší čitatelia.'
-        : 'Ak si knihu už vrátil(a), prosíme, daj nám vedieť, aby sme mohli opraviť evidenciu. Ak ju ešte máš, prosíme o jej vrátenie, keď to bude možné.';
+        ? 'Pokojne si ju dočítaj vlastným tempom. Chceli sme Ti len pripomenúť, že keď budeš mať knihu dočítanú, v knižnici sa na ňu určite tešia aj ďalší čitatelia.'
+        : 'Ak si knihu už vrátil(a), zaeviduj zmenu na stránke Oratkovskej Knižnice alebo nám daj, prosím, vedieť, aby sme mohli opraviť evidenciu. Ak ju ešte máš, vráť ju, prosím, keď to bude možné.';
 
     return {
         subject: isFirstReminder
             ? 'Pripomienka k požičanej knihe'
             : 'Opakovaná pripomienka k požičanej knihe',
         body_html: `
-            <div style="font-family: system-ui, sans-serif, Arial; font-size: 16px;">
-                <h2>Ahoj, ${meno}</h2>
-                <p>${intro}</p>
-                <div style="background-color: #f0f7ff; border: 1px solid #bae0ff; border-left: 4px solid #1890ff; border-radius: 6px; padding: 12px 16px; margin: 15px 0;">
-                    <p style="margin: 0; font-size: 15px; line-height: 1.5;">Kategória: <strong>${kategoria}</strong><br>📖 Knihu máš požičanú od <strong>${datumVypozicania}</strong>, t.j. <strong style="color: #092b00; font-size: 16px;">${daysBorrowed} dní</strong>.</p>
+            <div style="font-family: system-ui, sans-serif, Arial; font-size: 16px; color: #243247; line-height: 1.6;">
+                <h2 style="margin: 0 0 16px; color: #183b35;">Ahoj, ${meno}.</h2>
+
+                <p style="margin: 0 0 16px;">${intro}</p>
+
+                <div style="background-color: #f5f8f6; border: 1px solid #dce8e1; border-radius: 10px; padding: 18px 20px; margin: 20px 0;">
+                    <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #587267; margin-bottom: 6px;">
+                        Požičaná kniha
+                    </div>
+                    <div style="font-size: 21px; line-height: 1.3; font-weight: 700; color: #183b35;">
+                        ${nazovKnihy}
+                    </div>
+                    ${autor ? `<div style="margin-top: 4px; color: #52635c;">${autor}</div>` : ''}
+                    <div style="margin-top: 14px;">
+                        <span style="display: inline-block; background-color: #e4efe8; color: #315846; border-radius: 999px; padding: 4px 10px; font-size: 13px; font-weight: 600;">
+                            ${kategoria}
+                        </span>
+                    </div>
                 </div>
+
+                <div style="background-color: #f0f7ff; border: 1px solid #bae0ff; border-left: 4px solid #1890ff; border-radius: 6px; padding: 12px 16px; margin: 18px 0;">
+                    <p style="margin: 0; font-size: 15px; line-height: 1.5;">
+                        📖 Knihu evidujeme ako požičanú od <strong>${datumVypozicania}</strong>,
+                        teda už <strong style="color: #092b00; font-size: 16px;">${daysBorrowed} dní</strong>.
+                    </p>
+                </div>
+
                 <p>${followUp}</p>
                 <p>Želáme Ti krásne a nerušené čítanie!</p>
-                <hr>
-                <p>S pozdravom,<br><strong>Tvoja Oratkovská Knižnica</strong></p>
+
+                <hr style="border: 0; border-top: 1px solid #e3e8e5; margin: 24px 0 16px;">
+                <p style="margin: 0;">S pozdravom,<br><strong>Tvoja Oratkovská Knižnica Saleziáni Bardejov</strong></p>
             </div>
         `
     };
