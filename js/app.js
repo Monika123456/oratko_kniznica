@@ -692,6 +692,11 @@ async function sendEmailJsTemplate(templateId, email, subject, bodyHtml) {
         return false;
     }
 
+    if (typeof bodyHtml !== 'string' || !bodyHtml.trim()) {
+        console.error('E-mail sa neodoslal, pretože jeho telo chýba alebo nie je text.');
+        return false;
+    }
+
     try {
         await emailjs.send(EMAILJS_SERVICE_ID, templateId, {
             email,
