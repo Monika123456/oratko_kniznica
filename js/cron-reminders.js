@@ -82,21 +82,21 @@ function buildReminderEmail(loan, isFirstReminder, daysBorrowed) {
             ? 'Pripomienka k požičanej knihe'
             : 'Opakovaná pripomienka k požičanej knihe',
         body_html: `
-            <div style="font-family: system-ui, sans-serif, Arial; font-size: 16px; color: #243247; line-height: 1.6;">
-                <h2 style="margin: 0 0 16px; color: #243247;">Ahoj, ${meno}.</h2>
+            <div style="font-family: system-ui, sans-serif, Arial; font-size: 16px; line-height: 1.6;">
+                <h2 style="margin: 0 0 16px;">Ahoj, ${meno}.</h2>
 
                 <p style="margin: 0 0 16px;">${intro}</p>
 
                 <div style="background-color: #f5f8f6; border: 1px solid #dce8e1; border-radius: 10px; padding: 18px 20px; margin: 20px 0;">
-                    <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #243247; margin-bottom: 6px;">
+                    <div style="font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px;">
                         Požičaná kniha
                     </div>
-                    <div style="font-size: 21px; line-height: 1.3; font-weight: 700; color: #243247;">
+                    <div style="font-size: 21px; line-height: 1.3; font-weight: 700;">
                         ${nazovKnihy}
                     </div>
-                    ${autor ? `<div style="margin-top: 4px; color: #243247;">${autor}</div>` : ''}
+                    ${autor ? `<div style="margin-top: 4px;">${autor}</div>` : ''}
                     <div style="margin-top: 14px;">
-                        <span style="display: inline-block; background-color: #e4efe8; color: #243247; border-radius: 999px; padding: 4px 10px; font-size: 13px; font-weight: 600;">
+                        <span style="display: inline-block; background-color: #e4efe8; border-radius: 999px; padding: 4px 10px; font-size: 13px; font-weight: 600;">
                             ${kategoria}
                         </span>
                     </div>
@@ -105,7 +105,7 @@ function buildReminderEmail(loan, isFirstReminder, daysBorrowed) {
                 <div style="background-color: #f0f7ff; border: 1px solid #bae0ff; border-left: 4px solid #1890ff; border-radius: 6px; padding: 12px 16px; margin: 18px 0;">
                     <p style="margin: 0; font-size: 15px; line-height: 1.5;">
                         📖 Knihu evidujeme ako požičanú od <strong>${datumVypozicania}</strong>,
-                        teda už <strong style="color: #092b00; font-size: 16px;">${daysBorrowed} dní</strong>.
+                        teda už <strong style="font-size: 16px;">${daysBorrowed} dní</strong>.
                     </p>
                 </div>
 
