@@ -1333,7 +1333,7 @@ async function processManualReminder(loan, isFirstReminder) {
             EMAILJS_REMINDER_TEMPLATE_ID,
             loan.email,
             reminder.subject,
-            reminder.bodyHtml
+            reminder.body_html
         );
         if (!sent) {
             showFeedbackModal({
