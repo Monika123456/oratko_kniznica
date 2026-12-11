@@ -1328,7 +1328,11 @@ async function processManualReminder(loan, isFirstReminder) {
 
     let emailSent = false;
     try {
-        const reminder = buildReminderEmail(isFirstReminder, loan);
+        const reminder = buildReminderEmail(
+            loan,
+            isFirstReminder,
+            daysBetweenDates(loan.datum_vypozicania)
+        );
         const sent = await sendEmailJsTemplate(
             EMAILJS_REMINDER_TEMPLATE_ID,
             loan.email,
