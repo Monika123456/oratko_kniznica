@@ -113,7 +113,7 @@ function buildReminderEmail(loan, isFirstReminder, daysBorrowed) {
                 <p>Želáme Ti krásne a nerušené čítanie!</p>
 
                 <hr style="border: 0; border-top: 1px solid #e3e8e5; margin: 24px 0 16px;">
-                <p style="margin: 0;">S pozdravom,<br><strong>Tvoja Oratkovská Knižnica Saleziáni Bardejov</strong></p>
+                <p style="margin: 0;">S pozdravom,<br><strong>Tvoja Oratkovská knižnica, Saleziáni Bardejov - Vinbarg</strong></p>
             </div>
         `
     };
