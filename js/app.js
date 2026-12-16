@@ -720,7 +720,7 @@ function buildBorrowConfirmationHtml(meno, nazovKnihy, autor, kategoria, datumVy
             </div>
             <p style="margin: 0; font-size: 15px; line-height: 1.5;">Výpožičná doba je 30 dní od dátumu požičania.</p>
             <p style="margin: 0; font-size: 15px; line-height: 1.5;">Prajeme príjemné čítanie!</p>
-            <p style="padding-top: 16px; border-top: 1px solid #eaeaea;"><strong>Tvoja Oratkovská Knižnica Saleziáni Bardejov</strong></p>
+            <p style="padding-top: 16px; border-top: 1px solid #eaeaea;"><strong>Tvoja Oratkovská knižnica, Saleziáni Bardejov - Vinbarg</strong></p>
         </div>
     `;
 }
@@ -734,7 +734,7 @@ function buildReturnConfirmationHtml(meno, nazovKnihy, autor, kategoria, datumVr
                 <p style="margin: 0; font-size: 17px; line-height: 1.5;">Kniha: <strong>${escapeHtml(nazovKnihy || 'Kniha')}</strong><br>Autor: <strong>${escapeHtml(autor || '')}</strong><br>Kategória: <strong>${escapeHtml(kategoria || 'Iné')}</strong></p>
             </div>
             <p style="margin: 0; font-size: 15px; line-height: 1.5;">Ďakujeme za vrátenie a tešíme sa na Tvoju ďalšiu návštevu!</p>
-            <p style="padding-top: 16px; border-top: 1px solid #eaeaea;"><strong>Tvoja Oratkovská Knižnica Saleziáni Bardejov</strong></p>
+            <p style="padding-top: 16px; border-top: 1px solid #eaeaea;"><strong>Tvoja Oratkovská knižnica, Saleziáni Bardejov - Vinbarg</strong></p>
         </div>
     `;
 }
@@ -809,7 +809,7 @@ function buildReminderEmail(loan, isFirstReminder, daysBorrowed) {
                 <p>Želáme Ti krásne a nerušené čítanie!</p>
 
                 <hr style="border: 0; border-top: 1px solid #e3e8e5; margin: 24px 0 16px;">
-                <p style="margin: 0;">S pozdravom,<br><strong>Tvoja Oratkovská Knižnica</strong></p>
+                <p style="margin: 0;">S pozdravom,<br><strong>Tvoja Oratkovská knižnica, Saleziáni Bardejov - Vinbarg</strong></p>
             </div>
         `
     };
